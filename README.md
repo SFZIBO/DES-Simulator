@@ -6,7 +6,7 @@ Seluruh logika DES diimplementasikan sendiri dari nol menggunakan JavaScript mur
 
 ---
 
-## ✨ Fitur
+## Fitur
 
 - Input plaintext/ciphertext dan kunci dalam format **hex (16 digit)** atau **biner (64 bit)**
 - Mode **Enkripsi** dan **Dekripsi**
@@ -25,7 +25,7 @@ Seluruh logika DES diimplementasikan sendiri dari nol menggunakan JavaScript mur
 
 ---
 
-## 📁 Struktur File
+## Struktur File
 
 ```
 des-app/
@@ -37,7 +37,7 @@ des-app/
 
 ---
 
-## 🚀 Cara Menggunakan
+## Cara Menggunakan
 
 ### 1. Menjalankan secara lokal
 
@@ -90,7 +90,7 @@ Jika nilai ciphertext yang dihasilkan aplikasi sama dengan `85E813540F0AB405`, m
 
 ---
 
-## 🔧 Detail Teknis
+## Detail Teknis
 
 | Komponen | Spesifikasi |
 |---|---|
@@ -110,7 +110,7 @@ Jika nilai ciphertext yang dihasilkan aplikasi sama dengan `85E813540F0AB405`, m
 
 ---
 
-## 🌐 Deployment ke Domain `.my.id`
+## Deployment ke Domain `.my.id`
 
 Karena aplikasi ini hanya terdiri dari file statis (`HTML`, `CSS`, `JS`), dapat dihosting di berbagai layanan static hosting, contoh:
 
@@ -122,13 +122,13 @@ Pastikan keempat file (`index.html`, `style.css`, `des.js`, `app.js`) berada pad
 
 ---
 
-## 📚 Referensi
+## Referensi
 
 - National Institute of Standards and Technology (NIST), *Data Encryption Standard (DES)*, FIPS PUB 46-3.
 - Test vector DES standar digunakan untuk validasi implementasi (lihat tabel di atas).
 
 ---
 
-## 📄 Lisensi
+## Lisensi
 
 Proyek ini dibuat untuk keperluan akademik (Tugas Mata Kuliah Kriptografi, Semester Genap 2025/2026). Bebas digunakan untuk pembelajaran.
