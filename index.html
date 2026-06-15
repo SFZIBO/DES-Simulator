@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>DES Simulator — Visualisasi Data Encryption Standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-row">
+    <div class="title-block">
+      <p class="eyebrow">Tugas Mata Kuliah · Kriptografi · Genap 2025/2026</p>
+      <h1>DES <span class="accent">SIMULATOR</span></h1>
+      <p class="sub">
+        Visualisasi lengkap algoritma Data Encryption Standard — mulai dari pembangkitan
+        16 subkunci (key schedule), permutasi awal, 16 round Feistel dengan rincian
+        ekspansi, XOR, substitusi 8 S-Box, permutasi P, hingga permutasi akhir.
+        Seluruh komputasi berjalan di sisi klien (browser), tanpa library kriptografi pihak ketiga.
+      </p>
+    </div>
+    <div class="spec-tag">
+      BLOCK SIZE &nbsp;<b>64-BIT</b><br>
+      KEY SIZE &nbsp;&nbsp;&nbsp;&nbsp;<b>64-BIT</b><br>
+      ROUNDS &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>16</b><br>
+      STRUCTURE &nbsp;<b>FEISTEL</b>
+    </div>
+  </div>
+</header>
+
+<div class="app-shell">
+
+  <!-- ============ INPUT PANEL ============ -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2><span class="step-no">0</span> Input Data</h2>
+      <span class="panel-note">PLAINTEXT / CIPHERTEXT 64-BIT &nbsp;·&nbsp; KUNCI 64-BIT</span>
+    </div>
+    <div class="panel-body">
+      <div class="input-grid">
+        <div class="field">
+          <label for="inputText" id="inputTextLabel">Plaintext</label>
+          <input type="text" id="inputText" placeholder="Hex (16 digit) atau biner (64 bit)" value="0123456789ABCDEF" autocomplete="off">
+          <div class="hint">Contoh hex: 0123456789ABCDEF &nbsp;|&nbsp; Contoh biner: 64 karakter 0/1</div>
+        </div>
+        <div class="field">
+          <label for="inputKey">Kunci (Key)</label>
+          <input type="text" id="inputKey" placeholder="Hex (16 digit) atau biner (64 bit)" value="133457799BBCDFF1" autocomplete="off">
+          <div class="hint">Contoh hex: 133457799BBCDFF1</div>
+        </div>
+        <div class="field">
+          <label>Mode Operasi</label>
+          <div class="mode-toggle" id="modeToggle">
+            <button type="button" class="active" data-mode="encrypt">Enkripsi</button>
+            <button type="button" data-mode="decrypt">Dekripsi</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="btnRun">▶ Jalankan Proses DES</button>
+        <button class="btn" id="btnRoundTrip">⟲ Verifikasi Round-Trip</button>
+        <button class="btn btn-ghost" id="btnReset">✕ Reset / Clear</button>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS CONTAINER (hidden until run) ============ -->
+  <div id="resultsContainer" style="display:none;">
+
+    <!-- ============ FINAL OUTPUT (shown first for orientation) ============ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2><span class="step-no">5</span> Hasil Akhir</h2>
+        <span class="panel-note" id="outputModeNote">MODE: ENKRIPSI</span>
+      </div>
+      <div class="panel-body">
+        <div class="output-grid">
+          <div class="output-card">
+            <div class="olabel" id="outLabelIn">Input</div>
+            <div class="ohex" id="outInHex">—</div>
+            <div class="obin" id="outInBin">—</div>
+          </div>
+          <div class="output-card">
+            <div class="olabel" id="outLabelOut">Output</div>
+            <div class="ohex" id="outOutHex">—</div>
+            <div class="obin" id="outOutBin">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KEY SCHEDULE ============ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2><span class="step-no">1</span> Key Schedule — Pembangkitan 16 Subkunci</h2>
+        <span class="panel-note">PC-1 → C0/D0 → 16× (LS + PC-2)</span>
+      </div>
+      <div class="panel-body">
+
+        <div class="flow-step">
+          <h4>PC-1 (Permuted Choice 1) — 64 bit → 56 bit</h4>
+          <div class="value-row">
+            <div class="value-box">
+              <div class="vlabel">Kunci Input (64 bit)</div>
+              <div class="vvalue" id="ksInputKey">—</div>
+            </div>
+          </div>
+          <div class="flow-arrow">↓ PC-1 ↓</div>
+          <div class="value-row">
+            <div class="value-box">
+              <div class="vlabel">Output PC-1 (56 bit)</div>
+              <div class="vvalue" id="ksPC1">—</div>
+            </div>
+          </div>
+          <div class="value-row">
+            <div class="value-box">
+              <div class="vlabel">C0 (28 bit, kiri)</div>
+              <div class="vvalue" id="ksC0">—</div>
+            </div>
+            <div class="value-box">
+              <div class="vlabel">D0 (28 bit, kanan)</div>
+              <div class="vvalue" id="ksD0">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <h4>Pergeseran (Left Shift) &amp; PC-2 untuk K1–K16</h4>
+          <div class="table-scroll">
+            <table class="kstable" id="ksTable">
+              <thead>
+                <tr>
+                  <th>Round</th>
+                  <th>Shift (LS)</th>
+                  <th>Cn (28 bit)</th>
+                  <th>Dn (28 bit)</th>
+                  <th>Subkunci Kn (48 bit, hasil PC-2)</th>
+                  <th>Hex</th>
+                </tr>
+              </thead>
+              <tbody><!-- diisi oleh JS --></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ INITIAL PERMUTATION ============ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2><span class="step-no">2</span> Permutasi Awal (Initial Permutation / IP)</h2>
+        <span class="panel-note">64 BIT → 64 BIT → L0(32) + R0(32)</span>
+      </div>
+      <div class="panel-body">
+        <div class="value-row">
+          <div class="value-box">
+            <div class="vlabel">Input (setelah disesuaikan ke biner)</div>
+            <div class="vvalue" id="ipInput">—</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓ IP ↓</div>
+        <div class="value-row">
+          <div class="value-box">
+            <div class="vlabel">Output IP (64 bit)</div>
+            <div class="vvalue" id="ipOutput">—</div>
+          </div>
+        </div>
+        <div class="value-row">
+          <div class="value-box">
+            <div class="vlabel"><span class="pill">L0</span> 32 bit kiri</div>
+            <div class="vvalue" id="ipL0">—</div>
+          </div>
+          <div class="value-box">
+            <div class="vlabel"><span class="pill">R0</span> 32 bit kanan</div>
+            <div class="vvalue" id="ipR0">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 16 ROUNDS ============ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2><span class="step-no">3</span> 16 Putaran (Round) Feistel</h2>
+        <span class="panel-note">L,R → E → ⊕Kn → S-BOX → P → ⊕L → SWAP</span>
+      </div>
+      <div class="panel-body">
+        <p class="panel-note" style="margin-bottom:14px;">Klik setiap round untuk membuka rincian perhitungan (ekspansi E, XOR dengan subkunci, lookup 8 S-Box, permutasi P).</p>
+        <div id="roundsContainer"><!-- diisi oleh JS --></div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL PERMUTATION ============ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2><span class="step-no">4</span> Permutasi Akhir (Final Permutation / IP⁻¹)</h2>
+        <span class="panel-note">SWAP TERAKHIR DIBATALKAN → R16+L16 → IP⁻¹</span>
+      </div>
+      <div class="panel-body">
+        <div class="value-row">
+          <div class="value-box">
+            <div class="vlabel"><span class="pill">R16 + L16</span> Pra-output (64 bit)</div>
+            <div class="vvalue" id="fpPre">—</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓ IP⁻¹ ↓</div>
+        <div class="value-row">
+          <div class="value-box">
+            <div class="vlabel">Output Akhir (64 bit)</div>
+            <div class="vvalue" id="fpOutput">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ROUND-TRIP TEST RESULT ============ -->
+    <section class="panel" id="roundTripPanel" style="display:none;">
+      <div class="panel-header">
+        <h2><span class="step-no">✓</span> Verifikasi Round-Trip</h2>
+        <span class="panel-note">ENKRIPSI → DEKRIPSI → BANDINGKAN DENGAN INPUT ASLI</span>
+      </div>
+      <div class="panel-body">
+        <div class="roundtrip-result" id="roundTripResult"></div>
+      </div>
+    </section>
+
+  </div><!-- /resultsContainer -->
+
+  <!-- ============ EMPTY STATE ============ -->
+  <div id="emptyState" class="panel">
+    <div class="empty-state">
+      <div class="glyph">⛁</div>
+      Masukkan plaintext/ciphertext dan kunci, lalu klik <b>"Jalankan Proses DES"</b><br>
+      untuk melihat seluruh proses key schedule, enkripsi, dan dekripsi secara terperinci.
+    </div>
+  </div>
+
+  <!-- ============ S-BOX REFERENCE ============ -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Referensi — Tabel 8 S-Box DES</h2>
+      <span class="panel-note">BARIS = BIT 1 &amp; 6 &nbsp;·&nbsp; KOLOM = BIT 2–5</span>
+    </div>
+    <div class="panel-body">
+      <div class="sbox-grid" id="sboxReference"><!-- diisi oleh JS --></div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="site-footer">
+  SIMULASI WEB DATA ENCRYPTION STANDARD &nbsp;·&nbsp;
+  PROYEK KRIPTOGRAFI &nbsp;·&nbsp;
+  SEMESTER GENAP 2025/2026
+  <br>
+  &copy; 2026 Reyhan Aditya Kusumah. All Rights Reserved.
+</footer>
+
+<script src="des.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
